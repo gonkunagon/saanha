@@ -33,7 +33,7 @@ export const users = pgTable("users", {
   name: text("name").notNull(),
   passwordHash: text("password_hash").notNull(),
   role: text("role", { enum: userRoles }).notNull().default("staff"),
-  // เซลล์: commission = % ของกำไรออเดอร์ที่ลูกค้าชำระครบ (ว่าง / 0 = ไม่ใช่เซลล์ ไม่ได้ commission)
+  // เซลล์: commission = % ของยอดที่ลูกค้าโอนเข้าบัญชีรับเงินของเซลล์คนนี้ (ว่าง / 0 = ไม่ใช่เซลล์)
   commissionPct: doublePrecision("commission_pct"),
   active: boolean("active").notNull().default(true),
   createdAt: createdAt(),
@@ -68,8 +68,6 @@ export const customers = pgTable("customers", {
   lineId: text("line_id"),
   address: text("address"),
   note: text("note"),
-  // เซลล์ที่ดูแลลูกค้าคนนี้ — ออเดอร์ของลูกค้าเป็นของเซลล์คนนี้ (ยกเว้นออเดอร์ที่ตั้งเซลล์เอง)
-  salesUserId: integer("sales_user_id").references(() => users.id, { onDelete: "set null" }),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
@@ -78,8 +76,6 @@ export const orders = pgTable("orders", {
   id: id(),
   code: text("code").notNull().unique(),
   customerId: integer("customer_id").references(() => customers.id, { onDelete: "set null" }),
-  // เซลล์ของออเดอร์นี้ (ตั้งเฉพาะออเดอร์) — ว่าง = ใช้เซลล์ของลูกค้า
-  salesUserId: integer("sales_user_id").references(() => users.id, { onDelete: "set null" }),
   customerName: text("customer_name").notNull(),
   customerPhone: text("customer_phone").notNull(),
   customerLineId: text("customer_line_id"),
@@ -207,6 +203,17 @@ export type PaymentDirection = (typeof paymentDirections)[number];
 export const paymentPurposes = ["goods", "shipping"] as const;
 export type PaymentPurpose = (typeof paymentPurposes)[number];
 
+// บัญชีธนาคารที่ใช้รับเงินลูกค้า (ธนาคาร + เลขบัญชี) — ผูกกับเซลล์ได้: เงินที่โอนเข้าบัญชีนี้นับ commission ให้เซลล์คนนั้น
+export const bankAccounts = pgTable("bank_accounts", {
+  id: id(),
+  bank: text("bank").notNull(), // ชื่อธนาคาร (รายชื่อใน src/lib/banks.ts)
+  accountNo: text("account_no").notNull(),
+  accountName: text("account_name"), // ชื่อบัญชี
+  salesUserId: integer("sales_user_id").references(() => users.id, { onDelete: "set null" }),
+  active: boolean("active").notNull().default(true),
+  createdAt: createdAt(),
+});
+
 export const payments = pgTable("payments", {
   id: id(),
   direction: text("direction", { enum: paymentDirections }).notNull().default("in"),
@@ -222,6 +229,8 @@ export const payments = pgTable("payments", {
   // คนละสกุล = แปลงด้วยเรทใบเสนอราคาวันที่บันทึก (rate = บาทต่อ 1 หยวน) หรือที่พนักงานกรอกเอง
   appliedAmount: doublePrecision("applied_amount").notNull(),
   rate: doublePrecision("rate"),
+  // บัญชีรับเงินที่ลูกค้าโอนเข้า (ใช้คิด commission เซลล์) — bank ด้านล่างเก็บชื่อไว้แสดงผลด้วย
+  accountId: integer("account_id").references(() => bankAccounts.id, { onDelete: "set null" }),
   bank: text("bank"), // บัญชีธนาคารของเรา: in = ลูกค้าโอนเข้าบัญชีนี้ · out = เราจ่ายออกจากบัญชีนี้ (รายชื่อใน src/lib/banks.ts)
   note: text("note"),
   createdAt: createdAt(),
@@ -343,3 +352,4 @@ export type Order = typeof orders.$inferSelect;
 export type OrderItem = typeof orderItems.$inferSelect;
 export type ItemPackage = typeof itemPackages.$inferSelect;
 export type Payment = typeof payments.$inferSelect;
+export type BankAccount = typeof bankAccounts.$inferSelect;

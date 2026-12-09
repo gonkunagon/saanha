@@ -5,6 +5,7 @@ import { currencies, type Order, type Payment, type PaymentDirection } from "@/d
 import { formatThaiDateTime, nowLocalInputValue } from "@/lib/datetime";
 import { currencyLabel, formatMoney } from "@/lib/money";
 import { thaiBanks } from "@/lib/banks";
+import { accountLabel, listBankAccounts, listSalesUsers } from "@/lib/commission";
 import { getQuoteRate } from "@/lib/settings";
 import { addPayment, deletePayment, updatePaymentRate } from "../actions";
 
@@ -79,6 +80,9 @@ export async function PaymentsPanel({
   const todayRate = editing && !shipping && orderSideRate == null ? (await getQuoteRate()).rate : null;
   const fallbackRate = orderSideRate ?? todayRate;
   const key = shipping ? "ship" : direction;
+  // ตัวเลือกบัญชีในฟอร์ม (โหลดเฉพาะตอนแก้ไข)
+  const accounts = editing ? (await listBankAccounts()).filter((a) => a.active) : [];
+  const salesNames = new Map(editing ? (await listSalesUsers()).map((u) => [u.id, u.name] as const) : []);
   const anchor = `pay-${key}`;
 
   return (
@@ -190,9 +194,21 @@ export async function PaymentsPanel({
             </select>
           </Field>
           <Field label={t.bank}>
+            {/* บัญชีรับเงินที่ตั้งไว้ (หน้าพนักงาน) — เลือกบัญชีของเซลล์ = นับ commission ให้คนนั้น */}
             <select name="bank" defaultValue="" className="input bg-white">
               <option value="">— ไม่ได้โอนผ่านธนาคาร —</option>
-              {thaiBanks.map((b) => <option key={b} value={b}>{b}</option>)}
+              {accounts.length > 0 && (
+                <optgroup label="บัญชีรับเงิน">
+                  {accounts.map((a) => (
+                    <option key={a.id} value={`acc:${a.id}`}>
+                      {accountLabel(a)}{a.salesUserId && salesNames.get(a.salesUserId) ? ` (เซลล์ ${salesNames.get(a.salesUserId)})` : ""}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+              <optgroup label={accounts.length > 0 ? "ธนาคารอื่น (ไม่ระบุเลขบัญชี)" : "ธนาคาร"}>
+                {thaiBanks.map((b) => <option key={b} value={b}>{b}</option>)}
+              </optgroup>
             </select>
           </Field>
           <div className="flex items-end sm:col-span-2">

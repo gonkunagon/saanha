@@ -1,8 +1,8 @@
 import { asc, gt } from "drizzle-orm";
 import { db } from "@/db";
-import { users } from "@/db/schema";
+import { bankAccounts, users } from "@/db/schema";
 
-// เซลล์ = พนักงานที่ตั้ง % commission ไว้ (> 0) — ใช้เป็นตัวเลือกช่อง "เซลล์ที่ดูแล"
+// เซลล์ = พนักงานที่ตั้ง % commission ไว้ (> 0)
 export const listSalesUsers = () =>
   db
     .select({ id: users.id, name: users.name, commissionPct: users.commissionPct, active: users.active })
@@ -10,8 +10,8 @@ export const listSalesUsers = () =>
     .where(gt(users.commissionPct, 0))
     .orderBy(asc(users.name));
 
-export type SalesUser = Awaited<ReturnType<typeof listSalesUsers>>[number];
+// บัญชีรับเงินทั้งหมด (รวมที่ปิดใช้งาน — รายการเก่ายังอ้างถึงได้)
+export const listBankAccounts = () => db.select().from(bankAccounts).orderBy(asc(bankAccounts.id));
 
-// เซลล์ของออเดอร์ = ที่ตั้งในออเดอร์ (ถ้ามี) ไม่งั้นใช้เซลล์ของลูกค้า
-export const salesUserIdOf = (o: { salesUserId: number | null; customer?: { salesUserId: number | null } | null }) =>
-  o.salesUserId ?? o.customer?.salesUserId ?? null;
+// ชื่อบัญชีสำหรับแสดง / เก็บในรายการรับเงิน เช่น "กสิกรไทย (KBank) · 123-4-56789-0"
+export const accountLabel = (a: { bank: string; accountNo: string }) => `${a.bank} · ${a.accountNo}`;

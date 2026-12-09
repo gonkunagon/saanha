@@ -4,8 +4,9 @@ import { and, eq, inArray, isNotNull, type SQL } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
-import { currencies, ignoredImports, itemImages, itemPackages, orderItems, orders, payments, shippingMethods, type Currency, type ShippingMethod } from "@/db/schema";
+import { bankAccounts, currencies, ignoredImports, itemImages, itemPackages, orderItems, orders, payments, shippingMethods, type Currency, type ShippingMethod } from "@/db/schema";
 import { findCustomerById } from "@/lib/customers";
+import { accountLabel } from "@/lib/commission";
 import { clampHandlingPct } from "@/lib/money";
 import { getQuoteRate } from "@/lib/settings";
 import { requireUser } from "@/lib/auth";
@@ -475,6 +476,7 @@ export async function addPayment(fd: FormData) {
   const order = await db.query.orders.findFirst({ where: eq(orders.id, orderId), columns: { currency: true, orderRate: true, costRate: true } });
   if (!order) return;
   const direction = fd.get("direction") === "out" ? ("out" as const) : ("in" as const);
+  const bankInfo = await bankOf(fd);
   // ค่าขนส่ง (บิลค่าขนส่งของตู้) = เงินบาทเสมอ แยกจากค่าสินค้า
   if (fd.get("purpose") === "shipping") {
     await db.insert(payments).values({
@@ -486,7 +488,7 @@ export async function addPayment(fd: FormData) {
       appliedAmount: amount,
       paidAt: parseLocalDateTime(fd.get("paidAt")) ?? new Date(),
       method: paymentMethod,
-      bank: text(fd, "bank"),
+      ...bankInfo,
     });
     refresh();
     return;
@@ -514,9 +516,18 @@ export async function addPayment(fd: FormData) {
     rate,
     paidAt: parseLocalDateTime(fd.get("paidAt")) ?? new Date(),
     method: paymentMethod,
-    bank: text(fd, "bank"),
+    ...bankInfo,
   });
   refresh();
+}
+
+// ช่องธนาคาร: "acc:<id>" = บัญชีรับเงินที่ตั้งไว้ (เก็บ accountId + ชื่อบัญชี) · อื่นๆ = ชื่อธนาคารอย่างเดียว
+async function bankOf(fd: FormData): Promise<{ bank: string | null; accountId: number | null }> {
+  const v = text(fd, "bank");
+  const m = v ? /^acc:(\d+)$/.exec(v) : null;
+  if (!m) return { bank: v, accountId: null };
+  const acc = await db.query.bankAccounts.findFirst({ where: eq(bankAccounts.id, Number(m[1])) });
+  return acc ? { bank: accountLabel(acc), accountId: acc.id } : { bank: null, accountId: null };
 }
 
 // ยอดโอน → สกุลของออเดอร์ (rate = บาทต่อ 1 หยวน)
@@ -541,14 +552,5 @@ export async function updatePaymentRate(fd: FormData) {
 export async function deletePayment(fd: FormData) {
   await requireUser();
   await db.delete(payments).where(eq(payments.id, Number(fd.get("paymentId"))));
-  refresh();
-}
-
-// เซลล์ของออเดอร์ (commission) — ว่าง = ใช้เซลล์ของลูกค้า
-export async function setOrderSales(fd: FormData) {
-  await requireUser();
-  const orderId = Number(fd.get("orderId"));
-  if (!orderId) return;
-  await db.update(orders).set({ salesUserId: Number(fd.get("salesUserId")) || null }).where(eq(orders.id, orderId));
   refresh();
 }

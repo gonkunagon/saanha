@@ -183,6 +183,13 @@
       "when": 1796805821188,
       "tag": "0025_stiff_gravity",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796807480599,
+      "tag": "0026_adorable_proteus",
+      "breakpoints": true
     }
   ]
 }

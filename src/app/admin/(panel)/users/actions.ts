@@ -3,7 +3,7 @@
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
-import { userRoles, users, type UserRole } from "@/db/schema";
+import { bankAccounts, userRoles, users, type UserRole } from "@/db/schema";
 import { requireAdmin } from "@/lib/auth";
 import { hashPassword } from "@/lib/password";
 
@@ -55,7 +55,7 @@ export async function setUserRole(formData: FormData) {
   revalidatePath("/admin/users");
 }
 
-// เซลล์: % commission ของกำไร (เว้นว่าง / 0 = ไม่ใช่เซลล์)
+// เซลล์: % commission ของยอดที่โอนเข้าบัญชีของเซลล์ (เว้นว่าง / 0 = ไม่ใช่เซลล์)
 export async function setCommission(formData: FormData) {
   await requireAdmin();
   const id = Number(formData.get("id"));
@@ -65,6 +65,32 @@ export async function setCommission(formData: FormData) {
   await db.update(users).set({ commissionPct: pct }).where(eq(users.id, id));
   revalidatePath("/admin/users");
   revalidatePath("/admin/commission");
+}
+
+// บัญชีรับเงิน (ธนาคาร + เลขบัญชี + เซลล์เจ้าของ) — เงินที่ลูกค้าโอนเข้าบัญชีของเซลล์ = นับ commission ให้คนนั้น
+export async function saveBankAccount(_prev: UserFormState, formData: FormData): Promise<UserFormState> {
+  await requireAdmin();
+  const id = Number(formData.get("id")) || null;
+  const bank = String(formData.get("bank") ?? "").trim();
+  const accountNo = String(formData.get("accountNo") ?? "").trim();
+  const accountName = String(formData.get("accountName") ?? "").trim() || null;
+  const salesUserId = Number(formData.get("salesUserId")) || null;
+  if (!bank || !accountNo) return { error: "กรุณาเลือกธนาคารและใส่เลขบัญชี" };
+  const row = { bank, accountNo, accountName, salesUserId };
+  if (id) await db.update(bankAccounts).set(row).where(eq(bankAccounts.id, id));
+  else await db.insert(bankAccounts).values(row);
+  revalidatePath("/admin", "layout");
+  return { ok: id ? "บันทึกแล้ว" : `เพิ่มบัญชี ${bank} · ${accountNo} แล้ว` };
+}
+
+// ปิด / เปิดใช้บัญชี (ปิดแล้วไม่ขึ้นให้เลือกตอนบันทึกรับเงิน แต่รายการเดิมยังนับ commission)
+export async function setBankAccountActive(formData: FormData) {
+  await requireAdmin();
+  await db
+    .update(bankAccounts)
+    .set({ active: formData.get("active") === "1" })
+    .where(eq(bankAccounts.id, Number(formData.get("id"))));
+  revalidatePath("/admin", "layout");
 }
 
 // ลบบัญชีพนักงานที่ออกไปแล้ว (ลบตัวเองไม่ได้) — คุกกี้ของบัญชีที่ถูกลบใช้ต่อไม่ได้ เพราะหาผู้ใช้ไม่เจอ

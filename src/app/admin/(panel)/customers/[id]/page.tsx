@@ -4,7 +4,6 @@ import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { customers, orders } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
-import { listSalesUsers } from "@/lib/commission";
 import { summarizeOrder } from "@/lib/orders";
 import { formatThaiDateTime } from "@/lib/datetime";
 import { BalanceText, Card, StageBadge, methodLabel } from "@/components/admin/ui";
@@ -74,7 +73,7 @@ export default async function CustomerPage({
         }
       >
         {/* key: สลับโหมดแล้วให้ฟอร์มเริ่มใหม่จากข้อมูลล่าสุด */}
-        <CustomerForm key={editing ? "edit" : "view"} customer={customer} locked={!editing} doneHref={`/admin/customers/${customer.id}`} salesUsers={await listSalesUsers()} />
+        <CustomerForm key={editing ? "edit" : "view"} customer={customer} locked={!editing} doneHref={`/admin/customers/${customer.id}`} />
         {editing && (
           <form action={deleteCustomer} className="mt-4 border-t border-gray-100 pt-4">
             <input type="hidden" name="id" value={customer.id} />

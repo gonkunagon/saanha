@@ -7,10 +7,13 @@ import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { TrashIcon } from "@/components/admin/DeleteOrderButton";
 import { deleteUser, setCommission, setUserActive, setUserRole } from "./actions";
 import { ChangePasswordForm, CreateUserForm } from "./UserForms";
+import { BankAccounts } from "./BankAccounts";
+import { listBankAccounts } from "@/lib/commission";
 
 export default async function UsersPage() {
   const me = await requireAdmin();
   const list = await db.select().from(users).orderBy(asc(users.createdAt));
+  const accounts = await listBankAccounts();
 
   return (
     <div className="space-y-6">
@@ -30,7 +33,7 @@ export default async function UsersPage() {
                 <th className="py-2 pr-4">ชื่อผู้ใช้</th>
                 <th className="py-2 pr-4">สิทธิ์</th>
                 <th className="py-2 pr-4">สถานะ</th>
-                <th className="py-2 pr-4 whitespace-nowrap">Commission (% ของกำไร)</th>
+                <th className="py-2 pr-4 whitespace-nowrap">Commission (% ของยอดโอนเข้า)</th>
                 <th className="py-2 pr-4">เปลี่ยนรหัสผ่าน</th>
                 <th className="py-2" />
               </tr>
@@ -103,6 +106,13 @@ export default async function UsersPage() {
             </tbody>
           </table>
         </div>
+      </Card>
+      {/* บัญชีที่ใช้รับเงินลูกค้า — ผูกกับเซลล์ = ยอดที่โอนเข้าบัญชีนี้นับ commission ให้เซลล์คนนั้น */}
+      <Card title={`บัญชีรับเงิน (${accounts.length})`}>
+        <BankAccounts accounts={accounts} people={list.filter((u) => u.active).map((u) => ({ id: u.id, name: u.name }))} />
+        <p className="mt-3 text-xs text-gray-500">
+          ตอนบันทึก &quot;รับเงินจากลูกค้า&quot; ในหน้าออเดอร์ ให้เลือกบัญชีที่ลูกค้าโอนเข้า — ยอดที่เข้าบัญชีของเซลล์ × % commission ของเซลล์คนนั้น = commission (ดูที่เมนู Commission)
+        </p>
       </Card>
     </div>
   );

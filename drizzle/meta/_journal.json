@@ -190,6 +190,13 @@
       "when": 1796807480599,
       "tag": "0026_adorable_proteus",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1796807891972,
+      "tag": "0027_drop_sales_user_cols",
+      "breakpoints": true
     }
   ]
 }

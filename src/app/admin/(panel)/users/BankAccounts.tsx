@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import type { BankAccount } from "@/db/schema";
-import { thaiBanks } from "@/lib/banks";
+import { formatAccountNo, thaiBanks } from "@/lib/banks";
 import { saveBankAccount, setBankAccountActive } from "./actions";
 
 type Person = { id: number; name: string };
@@ -26,7 +26,16 @@ function AccountForm({ row, people, onDone }: { row: BankAccount | null; people:
       </label>
       <label className="block">
         <span className="mb-1 block text-sm text-gray-600">เลขบัญชี *</span>
-        <input name="accountNo" required defaultValue={row?.accountNo ?? ""} placeholder="เช่น 123-4-56789-0" className="input" />
+        <input
+          name="accountNo"
+          required
+          inputMode="numeric"
+          defaultValue={row?.accountNo ?? ""}
+          placeholder="เช่น 123-4-56789-0"
+          // ออกจากช่องแล้วจัดรูปแบบให้มีขีดทันที (บันทึกก็จัดให้อีกรอบ)
+          onBlur={(e) => { e.currentTarget.value = formatAccountNo(e.currentTarget.value); }}
+          className="input"
+        />
       </label>
       <label className="block">
         <span className="mb-1 block text-sm text-gray-600">ชื่อบัญชี</span>
@@ -63,7 +72,7 @@ export function BankAccounts({ accounts, people }: { accounts: BankAccount[]; pe
             ) : (
               <li key={a.id} className={`flex flex-wrap items-center gap-x-4 gap-y-1 py-2.5 text-sm ${a.active ? "" : "opacity-50"}`}>
                 <span className="min-w-0 flex-1">
-                  <b>{a.bank}</b> · <span className="font-mono">{a.accountNo}</span>
+                  <b>{a.bank}</b> · <span className="font-mono">{formatAccountNo(a.accountNo)}</span>
                   {a.accountName && <span className="text-gray-500"> · {a.accountName}</span>}
                 </span>
                 <span className={nameOf(a.salesUserId) ? "font-medium text-emerald-700" : "text-gray-500"}>

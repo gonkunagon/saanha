@@ -6,6 +6,7 @@ import { db } from "@/db";
 import { bankAccounts, userRoles, users, type UserRole } from "@/db/schema";
 import { requireAdmin } from "@/lib/auth";
 import { hashPassword } from "@/lib/password";
+import { formatAccountNo } from "@/lib/banks";
 
 // ทุก action ในไฟล์นี้ใช้ได้เฉพาะผู้ดูแลระบบ
 
@@ -72,7 +73,7 @@ export async function saveBankAccount(_prev: UserFormState, formData: FormData):
   await requireAdmin();
   const id = Number(formData.get("id")) || null;
   const bank = String(formData.get("bank") ?? "").trim();
-  const accountNo = String(formData.get("accountNo") ?? "").trim();
+  const accountNo = formatAccountNo(String(formData.get("accountNo") ?? ""));
   const accountName = String(formData.get("accountName") ?? "").trim() || null;
   const salesUserId = Number(formData.get("salesUserId")) || null;
   if (!bank || !accountNo) return { error: "กรุณาเลือกธนาคารและใส่เลขบัญชี" };

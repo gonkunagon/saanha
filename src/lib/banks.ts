@@ -22,3 +22,12 @@ export const thaiBanks = [
   "เอสเอ็มอีแบงก์ (SME D Bank)",
   "เพื่อการส่งออกและนำเข้า (EXIM)",
 ] as const;
+
+// เลขบัญชีแบบมีขีด: 10 หลัก (ธนาคารส่วนใหญ่) = xxx-x-xxxxx-x · 12 หลัก (ออมสิน / ธ.ก.ส. ฯลฯ) = xxx-x-xxxxx-xxx
+// ความยาวอื่น = คืนค่าเดิม (ตัดช่องว่างหัวท้าย)
+export function formatAccountNo(raw: string): string {
+  const d = raw.replace(/\D/g, "");
+  if (d.length === 10) return `${d.slice(0, 3)}-${d.slice(3, 4)}-${d.slice(4, 9)}-${d.slice(9)}`;
+  if (d.length === 12) return `${d.slice(0, 3)}-${d.slice(3, 4)}-${d.slice(4, 9)}-${d.slice(9)}`;
+  return raw.trim();
+}

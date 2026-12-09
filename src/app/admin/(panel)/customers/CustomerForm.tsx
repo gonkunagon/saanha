@@ -16,7 +16,9 @@ export function CustomerForm({
   onCancel,
   locked = false,
   doneHref,
+  salesUsers = [],
 }: {
+  salesUsers?: { id: number; name: string }[]; // ตัวเลือก "เซลล์ที่ดูแล" (พนักงานที่มี % commission)
   customer?: Customer;
   onCreated?: () => void;
   onCancel?: () => void;
@@ -72,6 +74,15 @@ export function CustomerForm({
       <Field label="ที่อยู่จัดส่ง">
         <input name="address" defaultValue={customer?.address ?? ""} className="input" />
       </Field>
+      {/* ออเดอร์ของลูกค้าคนนี้นับ commission ให้เซลล์คนนี้ (ยกเว้นออเดอร์ที่ตั้งเซลล์เอง) */}
+      {(salesUsers.length > 0 || customer?.salesUserId) && (
+        <Field label="เซลล์ที่ดูแล (ได้ commission)">
+          <select name="salesUserId" defaultValue={customer?.salesUserId ?? ""} className="input">
+            <option value="">— ไม่มี —</option>
+            {salesUsers.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
+          </select>
+        </Field>
+      )}
       <Field label="หมายเหตุ (ภายใน)" className="sm:col-span-2">
         <textarea name="note" rows={2} defaultValue={customer?.note ?? ""} className="input" />
       </Field>
@@ -95,7 +106,7 @@ export function CustomerForm({
 }
 
 // ปุ่ม "+ เพิ่มลูกค้า" เปิดหน้าต่างฟอร์ม — เพิ่มเสร็จปิดเอง รายชื่อด้านหลังอัปเดตตาม
-export function AddCustomerButton() {
+export function AddCustomerButton({ salesUsers = [] }: { salesUsers?: { id: number; name: string }[] }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   // เปลี่ยน key ทุกครั้งที่เปิด ให้ฟอร์มเริ่มใหม่ (ไม่ค้างข้อความ error รอบก่อน)
   const [round, setRound] = useState(0);
@@ -121,7 +132,7 @@ export function AddCustomerButton() {
           <h2 className="text-lg font-semibold">เพิ่มลูกค้า</h2>
           <button type="button" onClick={close} aria-label="ปิด" className="px-2 text-gray-400 hover:text-gray-700">✕</button>
         </div>
-        <CustomerForm key={round} onCreated={close} onCancel={close} />
+        <CustomerForm key={round} onCreated={close} onCancel={close} salesUsers={salesUsers} />
       </dialog>
     </>
   );

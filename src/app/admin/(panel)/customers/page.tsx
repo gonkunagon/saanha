@@ -5,6 +5,7 @@ import { customers, orders } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { Card } from "@/components/admin/ui";
 import { AddCustomerButton } from "./CustomerForm";
+import { listSalesUsers } from "@/lib/commission";
 
 type Props = { searchParams: Promise<{ q?: string }> };
 
@@ -41,7 +42,7 @@ export default async function CustomersPage({ searchParams }: Props) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">ลูกค้า</h1>
-        <AddCustomerButton />
+        <AddCustomerButton salesUsers={await listSalesUsers()} />
       </div>
 
       <Card title={`รายชื่อลูกค้า (${list.length})`}>

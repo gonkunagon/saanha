@@ -20,10 +20,13 @@ type CustomerInput = {
   lineId: string | null;
   address: string | null;
   note: string | null;
+  salesUserId?: number | null;
 };
 
 function customerFields(fd: FormData): CustomerInput {
   return {
+    // ช่องเซลล์มีเฉพาะในฟอร์มเพิ่ม/แก้ไขลูกค้า — ไม่มีช่อง = ไม่แตะค่าเดิม
+    ...(fd.has("salesUserId") ? { salesUserId: Number(fd.get("salesUserId")) || null } : {}),
     name: text(fd, "name") ?? "",
     firstName: text(fd, "firstName"),
     lastName: text(fd, "lastName"),

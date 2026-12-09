@@ -5,7 +5,7 @@ import { requireAdmin } from "@/lib/auth";
 import { Card } from "@/components/admin/ui";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { TrashIcon } from "@/components/admin/DeleteOrderButton";
-import { deleteUser, setUserActive, setUserRole } from "./actions";
+import { deleteUser, setCommission, setUserActive, setUserRole } from "./actions";
 import { ChangePasswordForm, CreateUserForm } from "./UserForms";
 
 export default async function UsersPage() {
@@ -30,6 +30,7 @@ export default async function UsersPage() {
                 <th className="py-2 pr-4">ชื่อผู้ใช้</th>
                 <th className="py-2 pr-4">สิทธิ์</th>
                 <th className="py-2 pr-4">สถานะ</th>
+                <th className="py-2 pr-4 whitespace-nowrap">Commission (% ของกำไร)</th>
                 <th className="py-2 pr-4">เปลี่ยนรหัสผ่าน</th>
                 <th className="py-2" />
               </tr>
@@ -48,6 +49,25 @@ export default async function UsersPage() {
                   </td>
                   <td className="py-2 pr-4">
                     {u.active ? <span className="text-emerald-700">ใช้งาน</span> : <span className="text-gray-400">ปิดใช้งาน</span>}
+                  </td>
+                  <td className="py-2 pr-4">
+                    {/* เว้นว่าง / 0 = ไม่ใช่เซลล์ */}
+                    <form action={setCommission} className="flex items-center gap-1.5">
+                      <input type="hidden" name="id" value={u.id} />
+                      <input
+                        name="pct"
+                        type="number"
+                        step="0.01"
+                        min={0}
+                        max={100}
+                        defaultValue={u.commissionPct ?? ""}
+                        placeholder="ไม่ใช่เซลล์"
+                        aria-label={`Commission % ของ ${u.name}`}
+                        className="input w-28 py-1 text-sm"
+                      />
+                      <span className="text-sm text-gray-500">%</span>
+                      <button className="rounded border border-gray-300 px-2 py-1 text-sm hover:bg-gray-50">บันทึก</button>
+                    </form>
                   </td>
                   <td className="py-2 pr-4"><ChangePasswordForm id={u.id} /></td>
                   <td className="py-2 text-right whitespace-nowrap">

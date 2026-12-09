@@ -55,6 +55,18 @@ export async function setUserRole(formData: FormData) {
   revalidatePath("/admin/users");
 }
 
+// เซลล์: % commission ของกำไร (เว้นว่าง / 0 = ไม่ใช่เซลล์)
+export async function setCommission(formData: FormData) {
+  await requireAdmin();
+  const id = Number(formData.get("id"));
+  const raw = String(formData.get("pct") ?? "").trim();
+  const n = raw === "" ? null : Number(raw);
+  const pct = n == null || !Number.isFinite(n) || n <= 0 ? null : Math.min(100, Math.round(n * 100) / 100);
+  await db.update(users).set({ commissionPct: pct }).where(eq(users.id, id));
+  revalidatePath("/admin/users");
+  revalidatePath("/admin/commission");
+}
+
 // ลบบัญชีพนักงานที่ออกไปแล้ว (ลบตัวเองไม่ได้) — คุกกี้ของบัญชีที่ถูกลบใช้ต่อไม่ได้ เพราะหาผู้ใช้ไม่เจอ
 export async function deleteUser(formData: FormData) {
   const me = await requireAdmin();

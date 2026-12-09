@@ -543,3 +543,12 @@ export async function deletePayment(fd: FormData) {
   await db.delete(payments).where(eq(payments.id, Number(fd.get("paymentId"))));
   refresh();
 }
+
+// เซลล์ของออเดอร์ (commission) — ว่าง = ใช้เซลล์ของลูกค้า
+export async function setOrderSales(fd: FormData) {
+  await requireUser();
+  const orderId = Number(fd.get("orderId"));
+  if (!orderId) return;
+  await db.update(orders).set({ salesUserId: Number(fd.get("salesUserId")) || null }).where(eq(orders.id, orderId));
+  refresh();
+}

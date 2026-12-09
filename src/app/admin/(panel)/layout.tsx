@@ -11,6 +11,7 @@ const nav = [
   { href: "/admin/issues", label: "ปัญหาสินค้า" },
   { href: "/admin/users", label: "พนักงาน", adminOnly: true },
   { href: "/admin/dashboard", label: "Dashboard", adminOnly: true },
+  { href: "/admin/commission", label: "Commission", adminOnly: true },
 ];
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {

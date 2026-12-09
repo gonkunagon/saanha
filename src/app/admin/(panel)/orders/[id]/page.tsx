@@ -16,7 +16,8 @@ import { ItemIssues } from "./ItemIssues";
 import { ExtraCharges } from "./ExtraCharges";
 import { issueNetLoss } from "@/lib/issues";
 import { listCustomersForPicker } from "@/lib/customers";
-import { deleteItem, updateItem, updateOrder } from "../actions";
+import { deleteItem, setOrderSales, updateItem, updateOrder } from "../actions";
+import { listSalesUsers } from "@/lib/commission";
 import { ItemPriceCells } from "./ItemPriceForm";
 import { PaymentsPanel } from "./PaymentsCard";
 import { DeleteOrderButton } from "@/components/admin/DeleteOrderButton";
@@ -236,10 +237,12 @@ export default async function OrderPage({ params, searchParams }: Props) {
   const order = await db.query.orders.findFirst({
     where: eq(orders.id, Number(id)),
     // รูปสินค้าโหลดแค่ id (ตัวรูปดึงผ่าน /admin/item-image/<id>)
-    with: { items: { with: { container: true, packages: true, images: { columns: { id: true } } } }, payments: true, customer: { columns: { address: true } }, rounds: { orderBy: (r, { asc }) => asc(r.roundNo) }, issues: { orderBy: (r, { asc }) => asc(r.id) }, extras: { orderBy: (r, { asc }) => asc(r.id) } },
+    with: { items: { with: { container: true, packages: true, images: { columns: { id: true } } } }, payments: true, customer: { columns: { address: true, salesUserId: true } }, rounds: { orderBy: (r, { asc }) => asc(r.roundNo) }, issues: { orderBy: (r, { asc }) => asc(r.id) }, extras: { orderBy: (r, { asc }) => asc(r.id) } },
   });
   if (!order) notFound();
   const customers = await listCustomersForPicker();
+  const salesUsers = await listSalesUsers();
+  const customerSales = salesUsers.find((u) => u.id === order.customer?.salesUserId) ?? null;
   // เงินเข้า (ลูกค้าโอน) / เงินออก (จ่ายร้าน) · เรทที่เราจ่าย = ที่กรอกในออเดอร์ หรือเรทเฉลี่ยจากรายการจ่ายร้าน
   const inPayments = order.payments.filter((p) => p.direction !== "out" && p.purpose !== "shipping");
   const shipPaid = shippingPaidOf(order.payments); // ค่าขนส่งที่ลูกค้าโอนแล้ว (ออเดอร์สั่งซื้อ · บาท)
@@ -332,6 +335,21 @@ export default async function OrderPage({ params, searchParams }: Props) {
               </Info>
               <Info label="เบอร์โทร">{order.customerPhone}</Info>
               <Info label="LINE ID">{order.customerLineId}</Info>
+              {/* เซลล์ (ได้ commission) — ค่าเริ่มต้น = เซลล์ของลูกค้า · เลือกคนอื่นได้เฉพาะออเดอร์นี้ */}
+              {(salesUsers.length > 0 || order.salesUserId) && (
+                <Info label="เซลล์ (commission)">
+                  <form action={setOrderSales} className="flex flex-wrap items-center gap-1.5">
+                    <input type="hidden" name="orderId" value={order.id} />
+                    <select name="salesUserId" defaultValue={order.salesUserId ?? ""} aria-label="เซลล์ของออเดอร์" className="input w-auto py-1 text-sm">
+                      <option value="">
+                        {customerSales ? `ตามลูกค้า (${customerSales.name})` : "ตามลูกค้า (ไม่มีเซลล์)"}
+                      </option>
+                      {salesUsers.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
+                    </select>
+                    <button className="rounded border border-gray-300 bg-white px-2 py-1 text-xs hover:bg-gray-50">บันทึก</button>
+                  </form>
+                </Info>
+              )}
               <Info label="เลขคำสั่งซื้อ">{order.purchaseOrderNo}</Info>
               <Info label="ร้านค้า">
                 {order.shopName}

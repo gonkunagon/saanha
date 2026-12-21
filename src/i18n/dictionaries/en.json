@@ -1,7 +1,33 @@
 {
   "meta": {
-    "title": "SAANHA — China Sourcing, Supplier Payment & Shipping",
-    "description": "One-stop China import service: product sourcing, purchasing, supplier payment, and truck or sea freight delivered to your door in Thailand."
+    "title": "China to Thailand Shipping, Sourcing & 1688 Buying | SAANHA",
+    "description": "One-stop China import service: product sourcing, 1688 and Taobao purchasing, supplier payment, and truck or sea freight delivered to your door in Thailand."
+  },
+  "seo": {
+    "services": {
+      "title": "China Import Services: Sourcing, 1688 Buying & Freight | SAANHA",
+      "description": "Product and factory sourcing, purchasing from 1688, Taobao and Tmall, supplier payment, truck and sea freight, customs clearance and delivery across Thailand."
+    },
+    "calculator": {
+      "title": "China to Thailand Shipping Calculator (kg & CBM) | SAANHA",
+      "description": "Estimate freight from China to Thailand for free. Enter weight and box size to get the CBM and compare truck and sea shipping."
+    },
+    "track": {
+      "title": "Track Your China–Thailand Shipment | SAANHA",
+      "description": "Check your SAANHA shipment 24/7 with your order number and the last 4 digits of your phone, from our China warehouse to your door."
+    },
+    "kb": {
+      "title": "Guides to Importing from China to Thailand | SAANHA",
+      "description": "How to order from 1688 and Taobao, how freight is calculated, import tax, transit times, supplier payment and prohibited items."
+    },
+    "quote": {
+      "title": "Get a Quote for Importing from China | SAANHA",
+      "description": "Send a 1688 or Taobao link or describe the product. We find suppliers, check prices and reply with a total within 24 hours."
+    },
+    "faq": {
+      "title": "FAQ: Importing from China, Freight, Tax & Timing | SAANHA",
+      "description": "How long does shipping from China take, how is freight calculated, and is import tax included? Answers to our customers' most common questions."
+    }
   },
   "nav": {
     "home": "Home",
@@ -136,6 +162,7 @@
     "title": "Guides & FAQ",
     "subtitle": "Everything you should know before importing from China",
     "back": "Back to guides",
+    "related": "Related guides",
     "categories": {
       "getting-started": "Getting started",
       "shipping": "Shipping",

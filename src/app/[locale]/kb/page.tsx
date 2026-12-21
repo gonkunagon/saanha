@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
+import { pageMetadata } from "@/lib/seo";
 import { getArticles, kbCategories, type KbCategory } from "@/lib/kb";
 import { BookIcon, ShieldIcon, TruckIcon, WalletIcon } from "@/components/icons";
 import { PageHeader } from "@/components/PageHeader";
@@ -19,8 +20,7 @@ type Props = { params: Promise<{ locale: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  const t = getDictionary(locale).kb;
-  return { title: `${t.title} | SAANHA`, description: t.subtitle };
+  return pageMetadata({ locale, path: "/kb", ...getDictionary(locale).seo.kb });
 }
 
 export default async function KbIndexPage({ params }: Props) {

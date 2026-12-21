@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
+import { JsonLd } from "@/components/JsonLd";
 
 // คำถามที่พบบ่อย (หน้า /faq): กดคำถามแล้วคำตอบเลื่อนลงมา · มี JSON-LD แบบ FAQPage ให้ Google อ่านได้
 export function FaqSection({ locale, faq }: { locale: Locale; faq: Dictionary["faq"] }) {
@@ -15,7 +16,7 @@ export function FaqSection({ locale, faq }: { locale: Locale; faq: Dictionary["f
   };
   return (
     <section className="mx-auto max-w-4xl px-4 py-12">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <JsonLd data={jsonLd} />
       <div className="divide-y divide-gray-200 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
         {faq.items.map((item) => (
           <details key={item.q} className="group">

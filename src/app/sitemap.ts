@@ -1,17 +1,14 @@
 import type { MetadataRoute } from "next";
 import { locales } from "@/i18n/config";
-import { site } from "@/config/site";
 import { getArticleSlugs } from "@/lib/kb";
+import { languageUrls, pageUrl } from "@/lib/seo";
 
-const staticPaths = ["", "/services", "/calculator", "/track", "/faq", "/kb", "/quote", "/privacy"];
+const staticPaths = ["", "/services", "/calculator", "/track", "/faq", "/kb", "/quote"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const kbPaths = getArticleSlugs("th").map((slug) => `/kb/${slug}`);
+  const paths = [...staticPaths, ...getArticleSlugs("th").map((slug) => `/kb/${slug}`)];
 
-  return [...staticPaths, ...kbPaths].map((p) => ({
-    url: `${site.url}/th${p}`,
-    alternates: {
-      languages: Object.fromEntries(locales.map((l) => [l, `${site.url}/${l}${p}`])),
-    },
-  }));
+  return paths.flatMap((p) =>
+    locales.map((l) => ({ url: pageUrl(l, p), alternates: { languages: languageUrls(p) } })),
+  );
 }

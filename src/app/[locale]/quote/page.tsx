@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
+import { pageMetadata } from "@/lib/seo";
 import { QuoteForm } from "@/components/QuoteForm";
 import { PageHeader } from "@/components/PageHeader";
 
@@ -10,8 +11,7 @@ type Props = { params: Promise<{ locale: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  const t = getDictionary(locale).quote;
-  return { title: `${t.title} | SAANHA`, description: t.subtitle };
+  return pageMetadata({ locale, path: "/quote", ...getDictionary(locale).seo.quote });
 }
 
 export default async function QuotePage({ params }: Props) {

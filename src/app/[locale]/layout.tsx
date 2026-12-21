@@ -26,13 +26,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     metadataBase: new URL(site.url),
     title: dict.meta.title,
     description: dict.meta.description,
-    openGraph: {
-      type: "website",
-      siteName: site.name,
-      title: dict.meta.title,
-      description: dict.meta.description,
-      locale: locale === "th" ? "th_TH" : "en_US",
-    },
   };
 }
 

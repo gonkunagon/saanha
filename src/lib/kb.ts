@@ -18,6 +18,9 @@ export type KbArticleMeta = {
   order: number;
 };
 
+// บรรทัด "> TODO: ..." เป็นโน้ตภายในของทีม เก็บไว้ในไฟล์ได้ แต่ไม่แสดงบนเว็บ
+const withoutTodos = (md: string) => md.replace(/^> TODO:.*$/gm, "");
+
 function readFile(locale: Locale, slug: string) {
   const file = path.join(KB_DIR, locale, `${slug}.md`);
   if (!fs.existsSync(file)) return null;
@@ -29,7 +32,7 @@ function readFile(locale: Locale, slug: string) {
     category: (data.category ?? "getting-started") as KbCategory,
     order: Number(data.order ?? 99),
   };
-  return { meta, content };
+  return { meta, content: withoutTodos(content) };
 }
 
 export function getArticleSlugs(locale: Locale): string[] {

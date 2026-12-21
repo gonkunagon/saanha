@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
+import { pageMetadata } from "@/lib/seo";
 import { PageHeader } from "@/components/PageHeader";
 import { FaqSection } from "@/components/FaqSection";
 
@@ -10,8 +11,7 @@ type Props = { params: Promise<{ locale: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  const t = getDictionary(locale).faq;
-  return { title: `${t.title} | SAANHA`, description: t.subtitle };
+  return pageMetadata({ locale, path: "/faq", ...getDictionary(locale).seo.faq });
 }
 
 // หน้าคำถามที่พบบ่อย (เมนูด้านบน)

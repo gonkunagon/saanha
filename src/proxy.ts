@@ -10,7 +10,7 @@ export function proxy(request: NextRequest) {
   if (hasLocale) return;
 
   request.nextUrl.pathname = `/${defaultLocale}${pathname}`;
-  return NextResponse.redirect(request.nextUrl);
+  return NextResponse.redirect(request.nextUrl, 308); // ย้ายถาวร ให้ Google นับคะแนนไปที่ /th
 }
 
 export const config = {

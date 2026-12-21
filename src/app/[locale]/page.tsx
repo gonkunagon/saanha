@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -5,6 +6,8 @@ import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { transitDays, type ShippingMethod } from "@/config/rates";
 import { site } from "@/config/site";
+import { pageMetadata, pageUrl } from "@/lib/seo";
+import { JsonLd } from "@/components/JsonLd";
 import { ServiceGrid } from "@/components/ServiceGrid";
 import heroImage from "@/assets/hero.webp";
 import seaImage from "@/assets/sea.webp";
@@ -27,20 +30,63 @@ const methodPhotos: Record<ShippingMethod, { src: StaticImageData; className: st
   sea: { src: seaImage, className: "object-[70%_center]" },
 };
 
-export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
+type Props = { params: Promise<{ locale: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) return {};
+  return pageMetadata({ locale, path: "", ...getDictionary(locale).meta });
+}
+
+export default async function HomePage({ params }: Props) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const dict = getDictionary(locale);
+  const businessId = `${site.url}/#business`;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": businessId,
+        name: site.name,
+        alternateName: "สรรหา",
+        url: site.url,
+        logo: `${site.url}/logo.png`,
+        description: dict.meta.description,
+        telephone: `+66${site.phone.replace(/\D/g, "").slice(1)}`,
+        ...(site.showEmail && { email: site.email }),
+        areaServed: "TH",
+        sameAs: [site.lineUrl],
+      },
+      {
+        "@type": "WebSite",
+        name: site.name,
+        url: site.url,
+        inLanguage: locale,
+        publisher: { "@id": businessId },
+      },
+      ...dict.services.items.map((s) => ({
+        "@type": "Service",
+        name: s.title,
+        description: s.body,
+        url: pageUrl(locale, "/services"),
+        areaServed: "TH",
+        provider: { "@id": businessId },
+      })),
+    ],
+  };
 
   return (
     <>
+      <JsonLd data={jsonLd} />
       {/* Hero */}
       <section className="relative overflow-hidden bg-slate-950 text-white">
         {/* รถบรรทุก SAANHA อยู่ซ้ายของภาพ ตัวหนังสือจึงวางฝั่งขวา (มือถือ: ตัวหนังสือด้านบน รถด้านล่าง)
             จอกว้างตัดภาพจากด้านล่าง (ถนน) เป็นหลัก ให้เห็นเครื่องบินด้านบนเต็มลำ */}
         <Image
           src={heroImage}
-          alt=""
+          alt={dict.home.heroTitle}
           fill
           priority
           // ส่งไฟล์ต้นฉบับตรงๆ (1672×941) ไม่ให้ Next บีบอัดซ้ำที่คุณภาพ 75 จนภาพเบลอ
@@ -113,7 +159,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                   <div className="relative aspect-[16/9] overflow-hidden">
                     <Image
                       src={methodPhotos[m.key as ShippingMethod].src}
-                      alt=""
+                      alt={`${m.title} — SAANHA`}
                       fill
                       sizes="(min-width: 768px) 50vw, 100vw"
                       placeholder="blur"

@@ -24,6 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const dict = getDictionary(locale);
   return {
     metadataBase: new URL(site.url),
+    verification: { google: site.googleVerification },
     title: dict.meta.title,
     description: dict.meta.description,
   };

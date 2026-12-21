@@ -3,6 +3,7 @@ export const site = {
   name: "SAANHA",
   url: "https://www.saanha.com", // ใช้กับ sitemap, canonical และรูปตอนแชร์ลิงก์ (ต้องมี www — saanha.com เด้งมาที่นี่)
   domain: "saanha.com", // แบบสั้น แสดงบนเอกสาร
+  googleVerification: "-quI3fZUPI8JeR-q2I5ZTme_b4PfcQA6U6XjPzWQcHw", // ยืนยันเจ้าของเว็บกับ Google Search Console — ห้ามลบ
   phone: "095-956-9666",
   lineId: "@saanha", // LINE OA "SAANHA สรรหา" (basic ID @540tsqtl)
   lineUrl: "https://line.me/R/ti/p/%40saanha", // ลิงก์เพิ่มเพื่อน — แก้ให้ตรงกับ lineId

@@ -7,7 +7,7 @@ order: 1
 
 ## Ordering steps
 
-1. **Send your product list** — share links from 1688, Taobao, Tmall or photos via LINE or our [quote form](/en/quote)
+1. **Send your product list** — share links from 1688, Taobao, Tmall or photos via LINE or our [quote form](/en/quote) ([what to send us](/en/kb/order-from-1688))
 2. **Get a quote** — we check stock, price and China domestic shipping, then send a total in THB
 3. **Pay for the goods** — transfer baht and we pay the shop in yuan
 4. **Goods arrive at our China warehouse** — items are counted and consolidated
